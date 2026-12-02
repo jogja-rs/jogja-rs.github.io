@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ site.Title }}</title>
+    <meta name="description" content="{{ site.Params.tagline }}">
+    <meta name="theme-color" content="#0b0a09">
+    <script>document.documentElement.classList.add('js')</script>
+    <style>
+      :root {
+        --bg: #0b0a09; --panel: #121110; --line: #2a2622;
+        --accent: #d9743a; --accent-soft: #ffa06a;
+        --text: #ece5dd; --muted: #9a8f83;
+        --mono: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+        color-scheme: dark;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      a { color: var(--accent-soft); }
+
+      body {
+        margin: 0;
+        background-color: var(--bg);
+        background-attachment: fixed;
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 16px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+      .wrap { position: relative; z-index: 1; width: 100%; padding-inline: clamp(1.25rem, 5vw, 4rem); }
+
+      /* reveal: hidden only when JS is on, so content never depends on it */
+      .js .reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.6s ease, transform 0.6s ease; }
+      .js .reveal.in { opacity: 1; transform: none; }
+
+      /* hero */
+      .hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.75rem;
+        padding: 4rem 0 3rem;
+        text-align: center;
+      }
+
+      .hero-info { display: grid; gap: 1.25rem; width: 100%; }
+
+      .term {
+        width: min(46rem, 100%);
+        background: rgba(18, 17, 16, 0.92);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: 0 32px 80px -48px #000, inset 0 1px 0 rgba(255, 255, 255, 0.03);
+        text-align: left;
+        overflow: hidden;
+      }
+      .term.typing { cursor: pointer; }
+      .term:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+      .term-body { padding: 1.1rem 1.25rem; font-size: 0.82rem; line-height: 1.7; }
+      .term-line { color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+      .term-line.accent { color: var(--accent-soft); }
+
+      .title {
+        margin: 0;
+        font-size: clamp(2.7rem, 11vw, 7rem);
+        line-height: 0.95;
+        letter-spacing: -0.045em;
+        font-weight: 700;
+      }
+      .title .slash { color: var(--accent); }
+
+      .tagline { margin: 0; max-width: 34rem; color: var(--muted); font-size: clamp(0.9rem, 2.4vw, 1.05rem); }
+
+      .hint {
+        font-size: 0.7rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-decoration: none;
+        border-bottom: 1px solid transparent;
+      }
+      .hint:hover { color: var(--accent-soft); border-bottom-color: var(--accent); }
+
+      /* sections */
+      .section { padding: 5.5rem 0; border-top: 1px solid rgba(255, 255, 255, 0.055); }
+      .eyebrow { margin: 0 0 1.1rem; font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); }
+
+      .sec-title {
+        margin: 0 0 2rem;
+        font-size: clamp(1.25rem, 3.4vw, 1.8rem);
+        letter-spacing: 0.01em;
+        font-weight: 600;
+      }
+
+      /* next meetup */
+      .meetup-name {
+        margin: 0 auto 0.6rem;
+        font-size: clamp(1.3rem, 4.2vw, 2.1rem);
+        line-height: 1.25;
+        font-weight: 600;
+        max-width: 34ch;
+      }
+      .meta { margin: 0 0 2rem; color: var(--muted); font-size: 0.88rem; }
+      .meta .dot { margin: 0 0.45rem; color: var(--accent); }
+
+      .cd { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; max-width: 32rem; margin: 0 auto; }
+      .cd-box {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 0.75rem 0.3rem;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.022);
+      }
+      .cd-num {
+        display: block;
+        font-size: clamp(1.15rem, 5vw, 1.9rem);
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        color: var(--accent-soft);
+        font-variant-numeric: tabular-nums;
+      }
+      .cd-lbl {
+        display: block;
+        margin-top: 0.15rem;
+        font-size: 0.58rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .cd-live { display: none; margin: 0 auto; max-width: 32rem; color: var(--accent-soft); font-size: 0.92rem; }
+      .countdown.is-live .cd { display: none; }
+      .countdown.is-live .cd-live { display: block; }
+
+      /* cards */
+      .cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 1.5rem;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent);
+      }
+      .card h3 { margin: 0 0 0.6rem; font-size: 0.72rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+      .card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+
+      /* past events */
+      .past { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+      .past li {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+        padding: 0.85rem 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 0.9rem;
+      }
+      .past .when { color: var(--muted); }
+
+      /* join */
+      .hero-join { margin: 0; color: var(--muted); font-size: 0.88rem; }
+      .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.68rem 1.2rem;
+        border-radius: 999px;
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: #100c09;
+        font-family: inherit;
+        font-size: 0.82rem;
+        text-decoration: none;
+        transition: background 0.2s ease, border-color 0.2s ease;
+      }
+      .btn:hover { background: var(--accent-soft); border-color: var(--accent-soft); }
+      .btn.ghost { background: transparent; border-color: var(--line); color: var(--text); }
+      .btn.ghost:hover { border-color: var(--accent); color: var(--accent-soft); }
+      .rsvp { margin-top: 2rem; }
+
+      /* footer */
+      .footer {
+        padding: 2.5rem 0 4rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.055);
+        font-size: 0.78rem;
+        color: var(--muted);
+        text-align: center;
+      }
+      .footer p { margin: 0; }
+      .footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+      .footer a:hover { color: var(--accent-soft); }
+
+      @media (max-width: 40rem) {
+        .section { padding: 4rem 0; }
+        .cd { gap: 0.4rem; }
+        .cd-box { padding: 0.55rem 0.15rem; border-radius: 8px; }
+        .cd-lbl { letter-spacing: 0.1em; font-size: 0.54rem; }
+        .term-body { padding: 1rem; font-size: 0.78rem; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .js .reveal { opacity: 1; transform: none; transition: none; }
+        .btn, .hint { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="fx" aria-hidden="true"></canvas>
+
+    {{ $events := hugo.Data.events | default dict }}
+    {{ $next := $events.next | default dict }}
+
+    <main class="wrap">
+      <!-- HERO -->
+      <section class="hero">
+        <h1 class="title reveal">JOGJA<span class="slash">/</span>RUST</h1>
+
+        <p class="tagline reveal">{{ site.Params.tagline }}</p>
+
+        <div class="hero-info">
+          <p class="eyebrow reveal">next_meetup</p>
+          {{ if $next.date }}
+          <div class="reveal">
+            <h2 class="meetup-name">{{ $next.name }}</h2>
+            <p class="meta">
+              <span>{{ (time.AsTime $next.date).Format "Mon, 2 Jan 2006 · 15:04 MST" }}</span>
+              {{ with $next.location }}<span class="dot">·</span><span>{{ . }}</span>{{ end }}
+            </p>
+            <div class="countdown" id="countdown" data-date="{{ $next.date }}">
+              <div class="cd">
+                <div class="cd-box"><span class="cd-num">--</span><span class="cd-lbl">days</span></div>
+                <div class="cd-box"><span class="cd-num">--</span><span class="cd-lbl">hours</span></div>
+                <div class="cd-box"><span class="cd-num">--</span><span class="cd-lbl">minutes</span></div>
+                <div class="cd-box"><span class="cd-num">--</span><span class="cd-lbl">seconds</span></div>
+              </div>
+              <p class="cd-live">Happening now — check the group for updates.</p>
+            </div>
+            {{ with $next.register_url }}<p class="rsvp"><a class="btn" href="{{ . }}" rel="noopener">RSVP →</a></p>{{ end }}
+          </div>
+          {{ else }}
+          <div class="reveal">
+            <h2 class="meetup-name">Next meetup: TBA</h2>
+            <p class="meta">Follow the group for the next date.</p>
+          </div>
+          {{ end }}
+
+          <p class="hero-join reveal">Open to students, hobbyists, backend and embedded folks.</p>
+          <div class="actions reveal">
+            {{ with site.Params.github }}<a class="btn" href="{{ . }}" rel="noopener">GitHub</a>{{ end }}
+            {{ with site.Params.telegram }}<a class="btn ghost" href="{{ . }}" rel="noopener">Telegram</a>{{ end }}
+            {{ with site.Params.discord }}<a class="btn ghost" href="{{ . }}" rel="noopener">Discord</a>{{ end }}
+            {{ with site.Params.email }}<a class="btn ghost" href="mailto:{{ . }}">Email</a>{{ end }}
+          </div>
+        </div>
+
+        <a class="hint reveal" href="#what">scroll ↓</a>
+      </section>
+
+      <!-- WHAT WE DO -->
+      <section class="section" id="what">
+        <p class="eyebrow reveal">what_we_do</p>
+        <h2 class="sec-title reveal">What we do</h2>
+        <div class="cards">
+          <article class="card reveal">
+            <h3>meetups</h3>
+            <p>Talks, live demos and show-and-tell. Bring what you are building, or just come to listen.</p>
+          </article>
+          <article class="card reveal">
+            <h3>workshops</h3>
+            <p>Hands-on sessions on ownership, async, embedded and WebAssembly. Bring a laptop — you write code.</p>
+          </article>
+          <article class="card reveal">
+            <h3>open source</h3>
+            <p>Pair on a crate, fix docs, ship a first PR. Beginners get a mentor, not a lecture.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- PAST EVENTS -->
+      {{ with $events.past }}
+      <section class="section" id="past">
+        <p class="eyebrow reveal">past_events</p>
+        <h2 class="sec-title reveal">Past events</h2>
+        <ul class="past reveal">
+          {{ range . }}
+          <li>
+            <span>{{ .name }}</span>
+            <span class="when">{{ with .date }}{{ (time.AsTime .).Format "2 Jan 2006" }}{{ else }}TBA{{ end }}</span>
+          </li>
+          {{ end }}
+        </ul>
+      </section>
+      {{ end }}
+
+      <footer class="footer">
+        <p>Jogja Rust · built with Hugo{{ with site.Params.github }} · <a href="{{ . }}" rel="noopener">source</a>{{ end }}</p>
+      </footer>
+    </main>
+
+    <script>
+      (function () {
+        'use strict';
+
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        /* terminal boot: type over the finished text, click/Enter skips */
+        var term = document.getElementById('terminal');
+        var body, lines, full, timer, finished = false;
+
+        function finish() {
+          if (finished) return;
+          finished = true;
+          if (timer) clearInterval(timer);
+          lines.forEach(function (el, i) { el.textContent = full[i]; });
+          term.classList.remove('typing');
+        }
+
+        if (term) {
+          body = term.querySelector('.term-body');
+          lines = [].slice.call(term.querySelectorAll('.term-line .t'));
+          full = lines.map(function (el) { return el.textContent; });
+
+          // reserve finished height so nothing below shifts while typing
+          body.style.minHeight = Math.round(body.getBoundingClientRect().height) + 'px';
+
+          if (!reduce) {
+            var li = 0, ci = 0;
+            lines.forEach(function (el) { el.textContent = ''; });
+            term.classList.add('typing');
+            timer = setInterval(function () {
+              if (li >= lines.length) { finish(); return; }
+              ci += 1;
+              lines[li].textContent = full[li].slice(0, ci);
+              if (ci >= full[li].length) { li += 1; ci = 0; }
+            }, 9);
+            term.addEventListener('click', finish);
+            term.addEventListener('keydown', function (e) {
+              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finish(); }
+            });
+          }
+        }
+
+        /* scroll reveal */
+        var reveals = [].slice.call(document.querySelectorAll('.reveal'));
+        if (reveals.length) {
+          if (!('IntersectionObserver' in window)) {
+            reveals.forEach(function (el) { el.classList.add('in'); });
+          } else {
+            var io = new IntersectionObserver(function (entries) {
+              entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('in');
+                io.unobserve(entry.target);
+              });
+            }, { rootMargin: '0px 0px -8% 0px' });
+            reveals.forEach(function (el) { io.observe(el); });
+          }
+        }
+
+        /* countdown */
+        var countdown = document.getElementById('countdown');
+        if (countdown && countdown.dataset.date) {
+          var target = new Date(countdown.dataset.date).getTime();
+          var nums = [].slice.call(countdown.querySelectorAll('.cd-num'));
+
+          if (!isNaN(target)) {
+            var tick = function () {
+              var left = target - Date.now();
+              if (left <= 0) { countdown.classList.add('is-live'); return; }
+              var s = Math.floor(left / 1000);
+              var parts = [
+                Math.floor(s / 86400),
+                Math.floor((s % 86400) / 3600),
+                Math.floor((s % 3600) / 60),
+                s % 60
+              ];
+              parts.forEach(function (value, i) {
+                if (!nums[i]) return;
+                var text = String(value).padStart(2, '0');
+                if (nums[i].textContent !== text) nums[i].textContent = text;
+              });
+              setTimeout(tick, 1000);
+            };
+            tick();
+          }
+        }
+
+        /* background: drifting rust dust */
+        var canvas = document.getElementById('fx');
+        if (canvas && canvas.getContext) {
+          var ctx = canvas.getContext('2d');
+          var W = 0, H = 0;
+          var dust = [];
+
+          var newDust = function () {
+            return {
+              x: Math.random() * W, y: Math.random() * H,
+              r: 0.6 + Math.random() * 1.6,
+              vx: (Math.random() - 0.5) * 0.08,
+              vy: -0.04 - Math.random() * 0.14,
+              a: 0.12 + Math.random() * 0.42
+            };
+          };
+
+          var resize = function () {
+            var oldW = W, oldH = H;
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            W = window.innerWidth;
+            H = window.innerHeight;
+            canvas.width = Math.round(W * dpr);
+            canvas.height = Math.round(H * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            if (oldW && oldH) {
+              var sx = W / oldW, sy = H / oldH;
+              dust.forEach(function (p) { p.x *= sx; p.y *= sy; });
+            }
+
+            var wantDust = Math.max(24, Math.min(110, Math.round((W * H) / 18000)));
+            while (dust.length < wantDust) dust.push(newDust());
+            dust.length = Math.min(dust.length, wantDust);
+          };
+
+          var draw = function () {
+            ctx.clearRect(0, 0, W, H);
+
+            dust.forEach(function (p) {
+              p.x += p.vx;
+              p.y += p.vy;
+              if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+              if (p.x < -10) p.x = W + 10;
+              if (p.x > W + 10) p.x = -10;
+              ctx.beginPath();
+              ctx.fillStyle = 'rgba(217,116,58,' + p.a.toFixed(3) + ')';
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          };
+
+          resize();
+
+          if (reduce) {
+            draw();
+            window.addEventListener('resize', function () { resize(); draw(); });
+          } else {
+            window.addEventListener('resize', resize);
+            (function frame() {
+              draw();
+              window.requestAnimationFrame(frame);
+            })();
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>

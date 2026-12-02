@@ -1,0 +1,11 @@
+baseURL = 'https://jogja-rs.github.io/'
+locale = 'en-us'
+title = 'jogja-rs'
+disableKinds = ['taxonomy', 'term']
+
+[params]
+tagline = 'Rust programming community in Yogyakarta, Indonesia.'
+github = 'https://github.com/jogja-rs'
+telegram = ''
+discord = ''
+email = ''

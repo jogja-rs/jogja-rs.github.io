@@ -1,0 +1,6 @@
+# Hugo build artifacts
+.hugo_build.lock
+resources/_gen/
+
+# Generated site (do not commit when deploying with GitHub Actions)
+public/
