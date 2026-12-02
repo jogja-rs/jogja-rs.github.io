@@ -1,0 +1,11 @@
+# Replace with the real speakers. `image` accepts a path under /static or a full URL;
+# leave it empty to show an initials avatar. `link` is optional.
+speakers:
+  - name: 'Speaker TBA'
+    role: 'Talk TBA'
+    image: ''
+    link: ''
+  - name: 'Speaker TBA'
+    role: 'Talk TBA'
+    image: ''
+    link: ''

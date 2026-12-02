@@ -1,7 +1,7 @@
 # Replace these placeholders with the real meetup schedule.
 # Dates are ISO 8601 with the +07:00 (WIB) offset.
 next:
-  name: 'What happen in Rust right now?'
+  name: 'What is happening in Rust today?'
   date: '2026-12-12T19:00:00+07:00'
   location: 'Yogyakarta (venue TBA)'
   register_url: ''

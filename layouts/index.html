@@ -40,15 +40,39 @@
 
       /* hero */
       .hero {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 1.75rem;
-        padding: 4rem 0 3rem;
-        text-align: center;
+        min-height: 100svh;
+        display: grid;
+        grid-template-rows: 1fr auto;
+        align-items: stretch;
+        gap: 1.5rem;
+        padding-block: clamp(2.5rem, 6vh, 4rem);
       }
 
-      .hero-info { display: grid; gap: 1.25rem; width: 100%; }
+      .hero-inner {
+        display: grid;
+        width: 100%;
+        align-self: stretch;
+        gap: clamp(2.5rem, 6vw, 5rem);
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        align-items: start;
+      }
+
+      .hero-lead { display: grid; gap: 1.5rem; justify-items: start; align-self: center; }
+
+      .hero-side { display: grid; gap: 2rem; align-self: center; min-width: 0; }
+
+      .hero-event {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: clamp(1.5rem, 3vw, 2.25rem);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent);
+        text-align: center;
+      }
+      .hero-event .cd { max-width: 100%; }
+
+      .hero-speakers { min-width: 0; }
+      .hero-speakers .eyebrow { margin-bottom: 0.65rem; }
+      .hero-speakers .sec-title { margin-bottom: 1.25rem; }
 
       .term {
         width: min(46rem, 100%);
@@ -68,16 +92,17 @@
 
       .title {
         margin: 0;
-        font-size: clamp(2.7rem, 11vw, 7rem);
-        line-height: 0.95;
+        font-size: clamp(2.9rem, 7vw, 8rem);
+        line-height: 0.92;
         letter-spacing: -0.045em;
         font-weight: 700;
       }
       .title .slash { color: var(--accent); }
 
-      .tagline { margin: 0; max-width: 34rem; color: var(--muted); font-size: clamp(0.9rem, 2.4vw, 1.05rem); }
+      .tagline { margin: 0; color: var(--muted); font-size: clamp(0.95rem, 1.6vw, 1.15rem); }
 
       .hint {
+        justify-self: center;
         font-size: 0.7rem;
         letter-spacing: 0.28em;
         text-transform: uppercase;
@@ -148,6 +173,45 @@
       .card h3 { margin: 0 0 0.6rem; font-size: 0.72rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
       .card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
 
+      /* speakers */
+      .speakers { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+
+      .speaker {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent);
+      }
+
+      .speaker-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.3rem;
+        color: inherit;
+        text-decoration: none;
+      }
+      .speaker-link:hover .name { color: var(--accent-soft); }
+
+      .avatar {
+        display: grid;
+        place-items: center;
+        width: 72px;
+        height: 72px;
+        margin-bottom: 0.55rem;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        overflow: hidden;
+        background: rgba(217, 116, 58, 0.16);
+        color: var(--accent-soft);
+        font-size: 1.4rem;
+      }
+      .avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+      .speaker .name { font-size: 0.95rem; font-weight: 600; }
+      .speaker .role { font-size: 0.8rem; color: var(--muted); }
+
       /* past events */
       .past { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
       .past li {
@@ -163,7 +227,7 @@
 
       /* join */
       .hero-join { margin: 0; color: var(--muted); font-size: 0.88rem; }
-      .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; }
+      .actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0.7rem; }
 
       .btn {
         display: inline-flex;
@@ -196,6 +260,14 @@
       .footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
       .footer a:hover { color: var(--accent-soft); }
 
+      @media (max-width: 62rem) {
+        .hero-inner { grid-template-columns: minmax(0, 1fr); align-self: start; text-align: center; }
+        .hero-side { align-self: auto; }
+        .hero-lead { justify-items: center; align-self: auto; }
+        .title { font-size: clamp(2.6rem, 12vw, 5.5rem); }
+        .actions { justify-content: center; }
+      }
+
       @media (max-width: 40rem) {
         .section { padding: 4rem 0; }
         .cd { gap: 0.4rem; }
@@ -220,43 +292,65 @@
     <main class="wrap">
       <!-- HERO -->
       <section class="hero">
-        <h1 class="title reveal">JOGJA<span class="slash">/</span>RUST</h1>
+        <div class="hero-inner">
+          <div class="hero-lead">
+            <h1 class="title reveal">JOGJA<span class="slash">/</span>RUST</h1>
 
-        <p class="tagline reveal">{{ site.Params.tagline }}</p>
+            <p class="tagline reveal">{{ site.Params.tagline }}</p>
 
-        <div class="hero-info">
-          <p class="eyebrow reveal">next_meetup</p>
-          {{ if $next.date }}
-          <div class="reveal">
-            <h2 class="meetup-name">{{ $next.name }}</h2>
-            <p class="meta">
-              <span>{{ (time.AsTime $next.date).Format "Mon, 2 Jan 2006 · 15:04 MST" }}</span>
-              {{ with $next.location }}<span class="dot">·</span><span>{{ . }}</span>{{ end }}
-            </p>
-            <div class="countdown" id="countdown" data-date="{{ $next.date }}">
-              <div class="cd">
-                <div class="cd-box"><span class="cd-num">--</span><span class="cd-lbl">days</span></div>
-                <div class="cd-box"><span class="cd-num">--</span><span class="cd-lbl">hours</span></div>
-                <div class="cd-box"><span class="cd-num">--</span><span class="cd-lbl">minutes</span></div>
-                <div class="cd-box"><span class="cd-num">--</span><span class="cd-lbl">seconds</span></div>
-              </div>
-              <p class="cd-live">Happening now — check the group for updates.</p>
+            <p class="hero-join reveal">Open to students, hobbyists, backend and embedded folks.</p>
+
+            <div class="actions reveal">
+              {{ with site.Params.github }}<a class="btn" href="{{ . }}" rel="noopener">GitHub</a>{{ end }}
+              {{ with site.Params.telegram }}<a class="btn ghost" href="{{ . }}" rel="noopener">Telegram</a>{{ end }}
+              {{ with site.Params.discord }}<a class="btn ghost" href="{{ . }}" rel="noopener">Discord</a>{{ end }}
+              {{ with site.Params.email }}<a class="btn ghost" href="mailto:{{ . }}">Email</a>{{ end }}
             </div>
-            {{ with $next.register_url }}<p class="rsvp"><a class="btn" href="{{ . }}" rel="noopener">RSVP →</a></p>{{ end }}
           </div>
-          {{ else }}
-          <div class="reveal">
-            <h2 class="meetup-name">Next meetup: TBA</h2>
-            <p class="meta">Follow the group for the next date.</p>
-          </div>
-          {{ end }}
 
-          <p class="hero-join reveal">Open to students, hobbyists, backend and embedded folks.</p>
-          <div class="actions reveal">
-            {{ with site.Params.github }}<a class="btn" href="{{ . }}" rel="noopener">GitHub</a>{{ end }}
-            {{ with site.Params.telegram }}<a class="btn ghost" href="{{ . }}" rel="noopener">Telegram</a>{{ end }}
-            {{ with site.Params.discord }}<a class="btn ghost" href="{{ . }}" rel="noopener">Discord</a>{{ end }}
-            {{ with site.Params.email }}<a class="btn ghost" href="mailto:{{ . }}">Email</a>{{ end }}
+          <div class="hero-side">
+            <div class="hero-event reveal">
+              <p class="eyebrow">next_meetup</p>
+              {{ if $next.date }}
+              <h2 class="meetup-name">{{ $next.name }}</h2>
+              <p class="meta">
+                <span>{{ (time.AsTime $next.date).Format "Mon, 2 Jan 2006 · 15:04 MST" }}</span>
+                {{ with $next.location }}<span class="dot">·</span><span>{{ . }}</span>{{ end }}
+              </p>
+              <div class="countdown" id="countdown" data-date="{{ $next.date }}">
+                <div class="cd">
+                  <div class="cd-box"><span class="cd-num">--</span><span class="cd-lbl">days</span></div>
+                  <div class="cd-box"><span class="cd-num">--</span><span class="cd-lbl">hours</span></div>
+                  <div class="cd-box"><span class="cd-num">--</span><span class="cd-lbl">minutes</span></div>
+                  <div class="cd-box"><span class="cd-num">--</span><span class="cd-lbl">seconds</span></div>
+                </div>
+                <p class="cd-live">Happening now — check the group for updates.</p>
+              </div>
+              {{ with $next.register_url }}<p class="rsvp"><a class="btn" href="{{ . }}" rel="noopener">RSVP →</a></p>{{ end }}
+              {{ else }}
+              <h2 class="meetup-name">Next meetup: TBA</h2>
+              <p class="meta">Follow the group for the next date.</p>
+              {{ end }}
+            </div>
+
+            <!-- SPEAKERS -->
+            {{ with hugo.Data.speakers }}{{ with .speakers }}
+            <section class="hero-speakers" id="speakers">
+              <p class="eyebrow reveal">speakers</p>
+              <h2 class="sec-title reveal">Speakers</h2>
+              <div class="speakers">
+                {{ range . }}
+                <article class="speaker reveal">
+                  {{ if .link }}<a class="speaker-link" href="{{ .link }}" rel="noopener">{{ else }}<div class="speaker-link">{{ end }}
+                    <span class="avatar">{{ with .image }}<img src="{{ . }}" alt="" loading="lazy" width="72" height="72">{{ else }}{{ with .name }}{{ substr . 0 1 | upper }}{{ else }}?{{ end }}{{ end }}</span>
+                    <span class="name">{{ .name }}</span>
+                    <span class="role">{{ .role }}</span>
+                  {{ if .link }}</a>{{ else }}</div>{{ end }}
+                </article>
+                {{ end }}
+              </div>
+            </section>
+            {{ end }}{{ end }}
           </div>
         </div>
 
